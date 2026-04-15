@@ -1,0 +1,147 @@
+import java.util.*;
+
+class Post {
+    private String content;
+    private int likeCount;
+    private ArrayList<String> comments;
+
+    Post(String content) {
+        this.content = content;
+        this.likeCount = 0;
+        comments = new ArrayList<>();
+    }
+
+    void incrementLike() {
+        likeCount++;
+    }
+
+    void addComment(String comment) {
+        comments.add(comment);
+    }
+
+    void showPost() {
+        System.out.println("\nPost: " + content);
+        System.out.println("Likes: " + likeCount);
+
+        if (comments.isEmpty()) {
+            System.out.println("No comments yet");
+        } else {
+            System.out.println("Comments:");
+            for (String comment : comments) {
+                System.out.println("- " + comment);
+            }
+        }
+    }
+}
+
+class User {
+    private String name;
+
+    User(String name) {
+        this.name = name;
+    }
+
+    String getName() {
+        return name;
+    }
+
+    void like(Post post) {
+        post.incrementLike();
+        System.out.println(name + " liked the post!");
+    }
+
+    void comment(Post post, String text) {
+        post.addComment(name + ": " + text);
+        System.out.println("Comment added!");
+    }
+}
+
+public class SocialMediaFeedApp {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        ArrayList<Post> feed = new ArrayList<>();
+
+        System.out.println("---- Social Media Feed System ----");
+
+        System.out.print("Enter your name: ");
+        String username = scanner.nextLine();
+
+        User user = new User(username);
+
+        int choice;
+
+        do {
+            System.out.println("\n1. Create Post");
+            System.out.println("2. Show Feed");
+            System.out.println("3. Like Post");
+            System.out.println("4. Add Comment");
+            System.out.println("5. Exit");
+
+            System.out.print("Enter choice: ");
+            choice = scanner.nextInt();
+            scanner.nextLine();
+
+            switch (choice) {
+                case 1:
+                    System.out.print("Write something: ");
+                    String text = scanner.nextLine();
+                    Post newPost = new Post(user.getName() + ": " + text);
+                    feed.add(newPost);
+                    System.out.println("Post added!");
+                    break;
+
+                case 2:
+                    if (feed.isEmpty()) {
+                        System.out.println("No posts available");
+                    } else {
+                        for (int i = 0; i < feed.size(); i++) {
+                            System.out.println("Post ID: " + i);
+                            feed.get(i).showPost();
+                        }
+                    }
+                    break;
+
+                case 3:
+                    if (feed.isEmpty()) {
+                        System.out.println("Nothing to like");
+                    } else {
+                        System.out.print("Enter post id: ");
+                        int id = scanner.nextInt();
+                        if (id >= 0 && id < feed.size()) {
+                            user.like(feed.get(id));
+                        } else {
+                            System.out.println("Wrong ID");
+                        }
+                    }
+                    break;
+
+                case 4:
+                    if (feed.isEmpty()) {
+                        System.out.println("No posts to comment");
+                    } else {
+                        System.out.print("Enter post id: ");
+                        int id = scanner.nextInt();
+                        scanner.nextLine();
+                        if (id >= 0 && id < feed.size()) {
+                            System.out.print("Enter comment: ");
+                            String comment = scanner.nextLine();
+                            user.comment(feed.get(id), comment);
+                        } else {
+                            System.out.println("Wrong ID");
+                        }
+                    }
+                    break;
+
+                case 5:
+                    System.out.println("Exiting... Bye " + user.getName());
+                    break;
+
+                default:
+                    System.out.println("Invalid choice");
+            }
+
+        } while (choice != 5);
+
+        scanner.close();
+    }
+}
